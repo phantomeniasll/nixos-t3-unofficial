@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Pin source.json to T3 Code's latest stable release.
+# The AppImage hash comes from upstream's electron-updater manifest
+# (latest-linux.yml); Nix verifies it when the package is built.
+set -euo pipefail
+
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+source_file=source.json
+repo=https://github.com/pingdotgg/t3code
+asset=T3-Code-x86_64.AppImage
+
+# /releases/latest skips nightly pre-releases.
+manifest=$(curl -fsSL --proto '=https' --proto-redir '=https' "$repo/releases/latest/download/latest-linux.yml")
+
+read -r version sha512 < <(python3 -I -c '
+import re, sys
+asset, text = sys.argv[1], sys.stdin.read()
+version = re.search(r"^version:\s*(\S+)\s*$", text, re.M)
+entry = re.search(r"^\s*- url:\s*" + re.escape(asset) + r"\s*\n\s*sha512:\s*(\S+)\s*$", text, re.M)
+if not (version and entry):
+    sys.exit("latest-linux.yml does not list " + asset)
+print(version.group(1), entry.group(1))
+' "$asset" <<<"$manifest")
+
+if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  printf 'Unexpected T3 Code version: %s\n' "$version" >&2
+  exit 1
+fi
+if [[ ! "$sha512" =~ ^[A-Za-z0-9+/]{86}==$ ]]; then
+  printf 'Unexpected sha512 for %s: %s\n' "$asset" "$sha512" >&2
+  exit 1
+fi
+
+current=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$source_file")
+if [[ "$current" == "$version" ]]; then
+  printf 'T3 Code is current: %s\n' "$version"
+  exit 0
+fi
+
+python3 -I -c '
+import json, sys
+path, version, url, sha512 = sys.argv[1:]
+with open(path, "w") as f:
+    json.dump({"version": version, "url": url, "hash": "sha512-" + sha512}, f, indent=2)
+    f.write("\n")
+' "$source_file" "$version" "$repo/releases/download/v$version/$asset" "$sha512"
+printf 'T3 Code: %s → %s\n' "$current" "$version"
