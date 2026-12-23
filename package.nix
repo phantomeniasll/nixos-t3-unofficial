@@ -24,7 +24,7 @@ let
 
   policy = writeText "t3-code-policy.json" (builtins.toJSON {
     schemaVersion = 1;
-    organization = "t3code-nix (unofficial package)";
+    organization = "nixos-t3-unofficial";
     limits = {
       telemetry = false;
       # Nix owns updates; the in-app updater cannot replace a store path.

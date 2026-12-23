@@ -19,7 +19,7 @@ other, not both.
 Add the input to your system flake:
 
 ```nix
-inputs.t3code.url = "github:phantomeniasll/t3code-nix";
+inputs.t3code.url = "github:phantomeniasll/nixos-t3-unofficial";
 ```
 
 Then add **one** of the two modules.
@@ -53,7 +53,7 @@ agents you already have, so install and sign in to at least one, such as
 `claude-code` or `codex` from nixpkgs.
 
 To try the app without installing it, run
-`nix run github:phantomeniasll/t3code-nix`.
+`nix run github:phantomeniasll/nixos-t3-unofficial`.
 
 ## Turn on T3 Connect
 
@@ -93,7 +93,7 @@ the stored sign-in.
 
 - Telemetry from the desktop app and its server is off, through environment
   variables and a managed policy that T3 Code reads. T3 Code shows the policy as
-  managed by "t3code-nix (unofficial package)". It replaces any
+  managed by "nixos-t3-unofficial". It replaces any
   `/etc/t3code/policy.json` on your system. It doesn't cover the mobile app,
   `app.t3.codes` or the coding agents themselves.
 - The in-app updater is off, because Nix owns the installed version.
@@ -122,3 +122,10 @@ To pin a new release here or in a fork:
    the SHA-512 that upstream publishes, and needs `curl` and `python3`.
 2. Run `nix flake update` to refresh `cloudflared` and the other libraries.
 3. Run `nix build`, then commit.
+
+## License
+
+The packaging files in this repository are under the [MIT License](LICENSE).
+T3 Code itself is not included here and has its own
+[license](https://github.com/pingdotgg/t3code/blob/main/LICENSE) and
+[trademark policy](https://github.com/pingdotgg/t3code/blob/main/TRADEMARK.md).
