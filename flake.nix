@@ -1,5 +1,5 @@
 {
-  description = "T3 Code desktop app and t3 CLI for NixOS, with T3 Connect";
+  description = "Unofficial NixOS package for the T3 Code desktop app and t3 CLI";
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 

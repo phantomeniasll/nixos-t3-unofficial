@@ -1,23 +1,26 @@
-# T3 Code for NixOS
+# Unofficial NixOS package for T3 Code
+
+**This is an unofficial project. It is not affiliated with, endorsed by, or
+maintained by T3 Tools, Inc.** T3 Code and T3 Connect are their trademarks.
 
 A Nix flake that installs the [T3 Code](https://github.com/pingdotgg/t3code)
 desktop app and `t3` command on NixOS, set up so T3 Connect works. T3 Connect
 lets you reach T3 Code on this machine from your phone or another computer.
 
-This is an unofficial package of upstream's stable AppImage. x86_64 Linux only.
+It packages upstream's stable AppImage, downloaded from upstream's GitHub release
+when you build. x86_64 Linux only.
+
+nixpkgs also has T3 Code, as `t3code`, and that is what upstream recommends for
+NixOS. This flake exists to follow new releases faster. Install one or the
+other, not both.
 
 ## Install
 
 Add the input to your system flake:
 
 ```nix
-inputs.t3code.url = "git+https://github.com/phantomeniasll/t3code-nix";
+inputs.t3code.url = "github:phantomeniasll/t3code-nix";
 ```
-
-The repository is private, so you need to be a collaborator, and Git needs your
-GitHub login. Run `gh auth login`, choose HTTPS and let it set up Git. Run Nix
-as your own user, not with `sudo`, when it fetches this input. If you were sent
-the folder instead, use `git+file:///path/to/t3code-nix`.
 
 Then add **one** of the two modules.
 
@@ -40,13 +43,17 @@ Without Home Manager, in your system configuration:
 ```
 
 This needs `inputs` in `nixosSystem`'s `specialArgs`. Log out and back in after
-the first switch.
+the first switch. The module applies to every user who logs in.
+
+Both modules replace an existing `~/.t3/bin/t3` without a backup. That is
+normally the launcher the app generated.
 
 Rebuild, then open T3 Code from your app menu or run `t3-code`. It drives coding
 agents you already have, so install and sign in to at least one, such as
 `claude-code` or `codex` from nixpkgs.
 
-To try the app without installing it, run `nix run` in this directory.
+To try the app without installing it, run
+`nix run github:phantomeniasll/t3code-nix`.
 
 ## Turn on T3 Connect
 
@@ -71,15 +78,24 @@ the stored sign-in.
   `t3 connect link` instead.
 - **T3 Code must be open and the machine awake** for other devices to reach it.
   There is no background service.
-- **"The T3 Connect address is missing from public DNS"** right after a restart
-  usually means you checked too early and your network cached the answer. It
-  clears within about 30 minutes. Until then, try from another network, such as
-  mobile data.
+- **If `t3 connect status` reports a DNS problem right after a restart**, such as
+  an address missing from public DNS or an old cached answer, you probably
+  checked too early. It usually clears within about 30 minutes. Until then, try
+  from another network, such as mobile data. If it lasts longer, restart T3 Code.
+- **`sudo` doesn't work in T3 Code's terminals or for its agents**, because the
+  app runs in a sandboxed FHS environment. Use a normal terminal.
+- **Some system-wide settings don't reach agents started from T3 Code**:
+  `/etc/gitconfig`, `/etc/ssh` and `/etc/claude-code` aren't visible there,
+  including any Claude Code restrictions your administrator set. Settings in your
+  home directory work as usual.
 
 ## What this changes from upstream
 
-- Telemetry is off, through environment variables and a managed policy that T3
-  Code reads. The policy is the `Managed policy applies` line that `t3` prints.
+- Telemetry from the desktop app and its server is off, through environment
+  variables and a managed policy that T3 Code reads. T3 Code shows the policy as
+  managed by "t3code-nix (unofficial package)". It replaces any
+  `/etc/t3code/policy.json` on your system. It doesn't cover the mobile app,
+  `app.t3.codes` or the coding agents themselves.
 - The in-app updater is off, because Nix owns the installed version.
 - The T3 Connect tunnel uses `cloudflared` from nixpkgs instead of a copy that
   T3 Code downloads.
@@ -91,12 +107,18 @@ If you make this flake's `nixpkgs` follow your own, check that yours has
 
 ## Update
 
-`./update` pins the latest stable T3 Code release in `source.json`, using the
-SHA-512 that upstream publishes. It needs `curl` and `python3`. Commit the
-change, then in your system flake run:
+In your system flake, run this and rebuild:
 
 ```sh
 nix flake update t3code
 ```
 
-and rebuild.
+The in-app updater is off, so you get new T3 Code versions, security fixes
+included, only once this repository has them. Fork it if you want to move faster.
+
+To pin a new release here or in a fork:
+
+1. Run `./update`. It writes the latest stable release to `source.json`, using
+   the SHA-512 that upstream publishes, and needs `curl` and `python3`.
+2. Run `nix flake update` to refresh `cloudflared` and the other libraries.
+3. Run `nix build`, then commit.
