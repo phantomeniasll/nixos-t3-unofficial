@@ -11,8 +11,12 @@ This is an unofficial package of upstream's stable AppImage. x86_64 Linux only.
 Add the input to your system flake:
 
 ```nix
-inputs.t3code.url = "github:OWNER/t3code-nix"; # or "git+file:///path/to/t3code-nix"
+inputs.t3code.url = "git+ssh://git@github.com/phantomeniasll/t3code-nix";
 ```
+
+The repository is private, so you need to be a collaborator with an SSH key on
+your GitHub account. If you were sent the folder instead, use
+`git+file:///path/to/t3code-nix`.
 
 Then add **one** of the two modules.
 
